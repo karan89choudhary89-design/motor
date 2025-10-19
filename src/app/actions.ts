@@ -1,6 +1,5 @@
 "use server";
 
-import { recognizeLicensePlate } from '@/ai/flows/license-plate-recognition';
 import { vehicleDetailsLookup, type VehicleDetailsLookupOutput } from '@/ai/flows/vehicle-details-lookup';
 import { accidentHistoryCheck, type AccidentHistoryCheckOutput } from '@/ai/flows/accident-history-check';
 
@@ -12,18 +11,11 @@ export interface VehicleInfo {
 }
 
 export async function getVehicleInfo(
-  imageDataUri: string
+  licensePlate: string
 ): Promise<{ data: VehicleInfo | null; error: string | null }> {
   try {
-    if (!imageDataUri) {
-      throw new Error('Image data is missing.');
-    }
-
-    const plateRecognition = await recognizeLicensePlate({ photoDataUri: imageDataUri });
-    const licensePlate = plateRecognition.licensePlateNumber;
-
     if (!licensePlate || licensePlate.trim().length < 2) {
-      throw new Error('Could not recognize a valid license plate from the image. Please try another image with a clearer view of the plate.');
+      throw new Error('Please enter a valid license plate number.');
     }
 
     const [vehicleDetails, accidentHistory] = await Promise.all([
